@@ -1,0 +1,32 @@
+#!category=trackers
+# Name: Privacy Trackers & Telemetry (Demo Rule Set)
+# Format: Surge-compatible .list (`format = "surge"`)
+# Meta Category: `trackers` (resolved via L2 Declared header)
+# Recommended Policy: REJECT
+
+# Dedicated example telemetry and analytics hosts
+DOMAIN,telemetry.example.org
+DOMAIN,beacon.example.net
+DOMAIN-SUFFIX,analytics-collector.example.com
+DOMAIN-SUFFIX,pixel-metrics.example.org
+DOMAIN-KEYWORD,ad-telemetry-demo
+
+# Example documentation-range CIDR (RFC 5737 / RFC 3849, >= /8 IPv4 and >= /16 IPv6)
+IP-CIDR,198.51.100.0/24,no-resolve
+IP-CIDR6,2001:db8:100::/48,no-resolve
+
+# === Example Notes (EN / ZH / DE) ===
+# [EN] Surge-compatible `.list` rule set (`format = "surge"`). Leading
+#      `#!category=trackers` declares the L2 Meta Category (must stay within the
+#      first 64 comment lines). Includes `no-resolve` CIDRs obeying Broad Guard
+#      (IPv4 >= /8, IPv6 >= /16). Never put policy names, `FINAL`, or nested
+#      `RULE-SET` lines inside a rule set file.
+# [ZH] Surge 兼容 `.list` 规则集（`format = "surge"`）。顶部 `#!category=trackers`
+#      声明 L2 元分类（须位于开头 64 行注释内）。示例 CIDR 使用 RFC 5737/3849
+#      文档网段并满足 Broad Guard（IPv4 ≥ /8、IPv6 ≥ /16）。规则集内严禁包含策略名、
+#      `FINAL` 或嵌套 `RULE-SET`。
+# [DE] Surge-kompatibles `.list`-Regelset (`format = "surge"`). Die Kopfzeile
+#      `#!category=trackers` deklariert die L2-Meta-Kategorie (innerhalb der ersten
+#      64 Kommentarzeilen). Enthält `no-resolve`-CIDRs gemäß Broad Guard
+#      (IPv4 >= /8, IPv6 >= /16). Keine Policynamen, kein `FINAL` und kein
+#      verschachteltes `RULE-SET` verwenden.

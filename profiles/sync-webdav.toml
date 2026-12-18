@@ -1,0 +1,33 @@
+# WebDAV Cloud Sync snippet for `device.toml`
+# Strictly validated against Kirika Core `device_toml` (`storage_decode.rs`).
+#
+# IMPORTANT:
+#   - Place this section in `device.toml` (NEVER in `kirika.toml`).
+#   - NEVER write `password`, `token`, or `passphrase` here — Kirika rejects any
+#     secret key under `[Sync*]` with `SecretInConfig`.
+#   - Store the WebDAV password and optional E2EE sync passphrase via Shirabe GUI
+#     (`Profiles > Sync`) so Core seals them into the OS Keychain / DPAPI / Linux envelope.
+
+[Sync]
+enabled = true
+backend = "webdav"
+encrypt = true
+interval-seconds = 300
+opt-in-sections = []
+
+[Sync.webdav]
+endpoint = "https://dav.example.com/dav/Kirika/"
+username = "operator@example.com"
+root-prefix = "shirabe-sync"
+egress = "direct"
+# === Example Notes (EN / ZH / DE) ===
+# EN: `[Sync]` snippet for `device.toml` (NEVER place in `kirika.toml`) targeting HTTPS WebDAV
+#     with client-side encryption (`encrypt = true`). Do NOT add password/token/passphrase keys
+#     here (Core rejects secrets in TOML with `SecretInConfig`); save credentials in Shirabe GUI
+#     (`Profiles > Sync`).
+# ZH: 写入本机 `device.toml` 的 WebDAV `[Sync]` 配置片段（切勿写入 `kirika.toml`），开启客户端加密
+#     （`encrypt = true`）。严禁在此写入密码/令牌/口令（Core 会以 `SecretInConfig` 拒绝加载），
+#     请通过 Shirabe 图形界面（`Profiles > Sync`）安全保存凭据。
+# DE: `[Sync]`-Ausschnitt für `device.toml` (NIEMALS in `kirika.toml`) für HTTPS-WebDAV mit
+#     clientseitiger Verschlüsselung (`encrypt = true`). Keine Passwörter/Tokens/Passphrasen
+#     eintragen (`SecretInConfig`); Zugangsdaten über Shirabe (`Profiles > Sync`) speichern.

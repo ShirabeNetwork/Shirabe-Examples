@@ -1,0 +1,36 @@
+# Embedded into the WASM module as the single `kirika-charm` custom section
+# (NOT `kirika-manifest`, which is reserved for MITM plugins and rejected for Charms).
+schema = 1
+name = "npm-install-guard"
+version = "1.0.0"
+kind = "guard"
+subscribe = ["package_request", "package_scan"]
+input = [
+  "package.ecosystem",
+  "package.name",
+  "package.version",
+  "artifact.sha256",
+  "scripts.paths",
+  "scripts.texts",
+  "source",
+]
+category = ["suspicious_script", "exfiltration"]
+grant = ["persistent-store"]
+ecosystems = ["npm"]
+timeout = "25ms"
+arg = ['min_entropy int(4..8) default=6 label="Minimum Shannon Entropy" sync=no']
+
+# === Example Notes (EN / ZH / DE) ===
+# [EN] WASM Guard Charm manifest (`kind = "guard"`). Must be embedded in the
+#      WASM custom section `kirika-charm` (NEVER `kirika-manifest`, which Core
+#      rejects with `charm.manifest.mitm_section`). Subscribes to `package_request`
+#      and `package_scan` for `ecosystems = ["npm"]` and omits `prefilter`
+#      (disallowed for `guard` Charms).
+# [ZH] WASM Guard Charm 清单（`kind = "guard"`）。编译期必须写入 WASM 的
+#      `kirika-charm` 自定义段（严禁使用 MITM 插件专用的 `kirika-manifest`，
+#      否则 Core 会以 `charm.manifest.mitm_section` 拒绝）。订阅 `npm` 生态的
+#      `package_request` 与 `package_scan`，且 `guard` 类型不得声明 `prefilter`。
+# [DE] WASM-Guard-Charm-Manifest (`kind = "guard"`). Muss in die WASM-Custom-Section
+#      `kirika-charm` eingebettet werden (NIEMALS `kirika-manifest`, sonst Ablehnung
+#      mit `charm.manifest.mitm_section`). Abonniert `package_request` und
+#      `package_scan` für `ecosystems = ["npm"]` ohne `prefilter` (bei `guard` unzulässig).

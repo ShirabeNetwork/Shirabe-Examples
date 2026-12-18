@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "pack_id": "example-minimal-pack",
+  "name": "Example Minimal Icon Pack",
+  "version": "1.0.0",
+  "style": "dual",
+  "icons": [
+    {
+      "id": "example_globe",
+      "name": "Global Exit",
+      "category": "flags",
+      "name_en": "Global Exit",
+      "name_zh": "全球出口",
+      "aliases": [
+        "global",
+        "worldwide",
+        "globe"
+      ],
+      "color_svg": "icons/globe-color.svg",
+      "mono_png": "icons/globe-mono.png"
+    }
+  ]
+}

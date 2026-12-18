@@ -1,0 +1,58 @@
+# S3 Compatible & Cloudflare R2 Cloud Sync snippets for `device.toml`
+# Strictly validated against Kirika Core `device_toml` (`storage_decode.rs`).
+#
+# IMPORTANT:
+#   - Place `[Sync]` and `[Sync.s3]` in `device.toml` (NEVER in `kirika.toml`).
+#   - NEVER put `secret-access-key` or any secret key in TOML (`SecretInConfig`).
+#     The Secret Access Key is sealed in Core's `credential_vault` (`VaultDomain::SyncS3`).
+#   - Use ONE of the two profiles below (Cloudflare R2 OR generic S3-compatible).
+
+# ---------------------------------------------------------------------------
+# Option A: Cloudflare R2 (endpoint derived from 32-hex `r2-account-id`,
+# addressing forced to "path", region = "auto")
+# ---------------------------------------------------------------------------
+[Sync]
+enabled = true
+backend = "s3"
+encrypt = true
+interval-seconds = 300
+
+[Sync.s3]
+provider = "r2"
+endpoint = "https://0123456789abcdef0123456789abcdef.r2.cloudflarestorage.com"
+bucket = "shirabe-sync"
+region = "auto"
+root-prefix = "shirabe"
+addressing = "path"
+access-key-id = "1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d"
+allow-private-endpoint = false
+r2-account-id = "0123456789abcdef0123456789abcdef"
+egress = "direct"
+
+# ---------------------------------------------------------------------------
+# Option B: Generic S3-compatible / Self-hosted LAN object store (commented out)
+# To use Option B instead, replace `[Sync.s3]` above with the block below:
+# ---------------------------------------------------------------------------
+# [Sync.s3]
+# provider = "s3"
+# endpoint = "https://s3.eu-central-1.example.com"
+# bucket = "shirabe-sync"
+# region = "eu-central-1"
+# root-prefix = "shirabe"
+# addressing = "virtual-hosted"
+# access-key-id = "AKIAEXAMPLEKEYID0001"
+# # Set `allow-private-endpoint = true` ONLY for trusted LAN MinIO / Garage / NAS over HTTPS
+# allow-private-endpoint = false
+# egress = "direct"
+# === Example Notes (EN / ZH / DE) ===
+# EN: `[Sync]` / `[Sync.s3]` snippets for `device.toml` (NEVER `kirika.toml`): Option A uses
+#     Cloudflare R2 (`provider = "r2"`, `region = "auto"`, `addressing = "path"`), Option B
+#     (commented) shows generic S3/LAN MinIO. Never write `secret-access-key` in TOML
+#     (`SecretInConfig`); seal it via Shirabe GUI (`Profiles > Sync`).
+# ZH: 写入本机 `device.toml` 的 `[Sync]` / `[Sync.s3]` 片段（切勿写入 `kirika.toml`）：方案 A
+#     为 Cloudflare R2（`provider = "r2"`、`region = "auto"`、`addressing = "path"`），注释中的
+#     方案 B 为通用 S3 / 局域网 MinIO。严禁写入 `secret-access-key`（`SecretInConfig`），请在 GUI 保存。
+# DE: `[Sync]`- / `[Sync.s3]`-Ausschnitte für `device.toml` (NIEMALS `kirika.toml`): Option A
+#     nutzt Cloudflare R2 (`provider = "r2"`, `region = "auto"`, `addressing = "path"`), Option B
+#     (auskommentiert) generisches S3/LAN-MinIO. `secret-access-key` nie in TOML ablegen
+#     (`SecretInConfig`); über Shirabe (`Profiles > Sync`) speichern.

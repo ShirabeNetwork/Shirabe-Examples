@@ -1,0 +1,47 @@
+schema = 1
+
+[module]
+id = "example.privacy.tracking-hygiene"
+name = "Privacy Tracking Hygiene (Demo)"
+version = "1.0.0"
+author = "Shirabe Documentation Examples"
+description = "Strip campaign tracking parameters on eligible GET requests and reject dedicated telemetry endpoints without expanding MITM scope."
+homepage = "https://docs.shirabe.de"
+name-l10n = { zh = "隐私追踪参数净化（示例）" }
+description-l10n = { zh = "在符合条件的 GET 请求中清理营销追踪参数，并拦截示例遥测上报端点（不扩展 MITM 域名）。" }
+
+[slots]
+specs = [
+  'telemetry policy default=REJECT label="Telemetry Policy" label:zh="遥测拦截策略" sync=yes',
+]
+
+[[rewrites]]
+id = "strip-campaign-query"
+enabled = true
+text = '''
+# Remove campaign tracking parameters on eligible GET requests
+strip-tracking *://*/*?* id=campaign-parameters
+# Reject example telemetry ingestion endpoint with 403
+reject https://telemetry.example.org/v1/events* 403 id=example-telemetry-drop
+'''
+
+[[rules]]
+id = "telemetry-hosts"
+enabled = true
+rules = [
+  { domain = "metrics.example.org", policy = "slot:telemetry", category = "trackers" },
+  { domain-suffix = "beacon.example.org", policy = "slot:telemetry", category = "trackers" },
+]
+
+# === Example Notes (EN / ZH / DE) ===
+# [EN] Native Kirika module manifest (`schema = 1`, standard TOML). Shows
+#      `[module]` metadata with localized labels, `[slots]` policy slots,
+#      inline `[[rewrites]]` using `http_rewrite` text, and `[[rules]]` binding
+#      to `slot:telemetry` with explicit `category = "trackers"`.
+# [ZH] 原生 Kirika 模块清单（`schema = 1`，标准 TOML）。演示 `[module]` 多语言
+#      元数据、`[slots]` 策略槽、内联 `[[rewrites]]` 声明式改写文本，以及绑定
+#      `slot:telemetry` 且声明 `category = "trackers"` 的 `[[rules]]` 规则。
+# [DE] Natives Kirika-Modulmanifest (`schema = 1`, gültiges TOML). Zeigt
+#      `[module]`-Metadaten mit Lokalisierung, `[slots]`-Policy-Slots,
+#      eingebettete `[[rewrites]]`-Regeln sowie `[[rules]]` mit Referenz auf
+#      `slot:telemetry` und `category = "trackers"`.

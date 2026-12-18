@@ -1,0 +1,98 @@
+schema_version = 1
+
+[template]
+id = "ssh-bastion-socks"
+version = "1.0.0"
+display_name = "SSH Bastion SOCKS5"
+description = "Managed local SOCKS5 dynamic tunnel over an SSH bastion host."
+homepage = "https://www.openssh.com/"
+docs_url = "https://man.openbsd.org/ssh"
+
+[i18n.zh-CN]
+display_name = "SSH 堡垒机 SOCKS5"
+description = "通过受监管的 SSH 动态转发提供本地 SOCKS5 隧道节点。"
+
+[binary]
+executable = "ssh"
+installation_guide = "https://www.openssh.com/"
+
+[capabilities]
+listen_proto = "socks5"
+ip_stack = "dual"
+udp_mode = "unsupported"
+endpoint_mode = "explicit"
+accepts_custom_dns = false
+allow_chaining = true
+no_mitm = true
+reroute_system = false
+
+[runtime]
+start = [
+    "-F", "none",
+    "-o", "BatchMode=yes",
+    "-o", "ExitOnForwardFailure=yes",
+    "-o", "ServerAliveInterval={{keepalive_secs}}",
+    "{{compress}}",
+    "-D", "127.0.0.1:{{allocated_port}}",
+    "-N",
+    "-p", "{{port}}",
+    "-l", "{{user}}",
+    "{{hostname}}",
+]
+probe = ["-V"]
+readiness = "tcp_port"
+stop_strategy = "process_group"
+
+[runtime.keep_alive]
+backoff_initial_ms = 500
+backoff_max_ms = 30000
+circuit_breaker_threshold = 5
+circuit_breaker_window_secs = 60
+health_check_interval_secs = 15
+
+[[params]]
+name = "hostname"
+type = "hostname"
+label = "Bastion Host"
+description = "SSH bastion hostname."
+placeholder = "bastion.example.com"
+
+[[params]]
+name = "port"
+type = "port"
+label = "SSH Port"
+default = 22
+
+[[params]]
+name = "user"
+type = "string"
+label = "Username"
+placeholder = "operator"
+
+[[params]]
+name = "keepalive_secs"
+type = "int"
+label = "Server Alive Interval (s)"
+min = 5
+max = 300
+default = 30
+
+[[params]]
+name = "compress"
+type = "bool"
+label = "Enable Compression"
+flag_when_true = "-C"
+default = false
+# === Example Notes (EN / ZH / DE) ===
+# EN: Declarative CLI node template v1 (schema_version = 1) wrapping local `ssh -D`
+#     as an explicit-endpoint SOCKS5 tunnel. Validate offline with:
+#     `rgst --json cli-template validate ./ssh-bastion-socks.toml`
+#     Local configs only (`cli_template` is rejected inside external subscriptions).
+# ZH: 声明式外部 CLI 节点模板 v1（schema_version = 1），通过本机 `ssh -D` 提供显式端点
+#     SOCKS5 动态隧道。离线校验：
+#     `rgst --json cli-template validate ./ssh-bastion-socks.toml`
+#     仅限本地配置声明（外部订阅中的 `cli_template` 节点会被自动拒绝）。
+# DE: Deklarative CLI-Node-Vorlage v1 (schema_version = 1), die lokales `ssh -D` als
+#     SOCKS5-Tunnel mit explizitem Endpunkt kapselt. Offline prüfen mit:
+#     `rgst --json cli-template validate ./ssh-bastion-socks.toml`
+#     Nur in lokalen Konfigurationen zulässig (in externen Abonnements abgelehnt).

@@ -1,0 +1,27 @@
+{
+  "format": 1,
+  "name": "Shirabe Example Theme Store",
+  "homepage": "https://themes.example.org/shirabe",
+  "updated": "2026-12-18",
+  "themes": [
+    {
+      "id": "slate-amber",
+      "title": "Slate & Amber",
+      "subtitle": "Cool slate surfaces with high-contrast amber accent (WCAG 2.1 AA verified)",
+      "author": "Shirabe Documentation Examples",
+      "license": "CC0-1.0",
+      "variants": [
+        "dark",
+        "light"
+      ],
+      "preview": [
+        "#151920",
+        "#1F252F",
+        "#EDF1F7",
+        "#E6A845",
+        "#E6A845"
+      ],
+      "toml": "slate-amber.toml"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "VS Code Extensions",
+  "argv0": "vscode",
+  "ecosystem": "vscode",
+  "match": "extensions.json",
+  "format": "json",
+  "jq": "[.[0].data[] | {name:.identifier.id,version:.version,path:(\".vscode/extensions/\" + .relativeLocation + \"/package.json\")}]",
+  "mode": "batch"
+}

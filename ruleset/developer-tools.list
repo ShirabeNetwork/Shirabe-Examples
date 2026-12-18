@@ -1,0 +1,31 @@
+#!category=routing
+# category: services / dev
+# Name: Developer Tools & Registries (Demo Rule Set)
+# Format: Surge-compatible .list (`format = "surge"`)
+# Meta Category: `routing` (canonical L2 slug; official subcategory `services / dev` also maps to `routing`)
+# Recommended Policy: Proxy
+
+# Code hosting and package registries
+DOMAIN,github.com
+DOMAIN-SUFFIX,githubusercontent.com
+DOMAIN-SUFFIX,githubassets.com
+DOMAIN-SUFFIX,crates.io
+DOMAIN-SUFFIX,npmjs.org
+DOMAIN-SUFFIX,pypi.org
+DOMAIN-SUFFIX,pkg.go.dev
+DOMAIN-SUFFIX,docker.io
+DOMAIN-SUFFIX,homebrew.sh
+
+# === Example Notes (EN / ZH / DE) ===
+# [EN] Surge-compatible `.list` rule set for developer tools and package
+#      registries (`format = "surge"`). Declares canonical L2 Meta Category
+#      `routing` (Kirika has 9 canonical slugs; there is no `dev` slug, and
+#      `services / dev` also maps to `routing`). Bind to a policy such as `Proxy`
+#      inside `[Rule]` rather than inside this file.
+# [ZH] 开发者工具与包仓库 `.list` 规则集（`format = "surge"`）。声明规范 L2
+#      元分类 `routing`（Kirika 共有 9 个规范 slug，无 `dev` slug；官方二级目录
+#      `services / dev` 同样映射到 `routing`）。请在 `[Rule]` 中为该规则集绑定策略。
+# [DE] Surge-kompatibles `.list`-Regelset für Entwicklertools und Paket-Registries
+#      (`format = "surge"`). Deklariert die kanonische L2-Meta-Kategorie `routing`
+#      (es gibt keinen `dev`-Slug; `services / dev` wird ebenfalls auf `routing`
+#      abgebildet). Die Policy-Zuweisung erfolgt ausschließlich in `[Rule]`.

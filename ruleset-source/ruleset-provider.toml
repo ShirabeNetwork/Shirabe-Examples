@@ -1,0 +1,99 @@
+# Kirika Rule Set Source Provider Example (`[Rule.sets.*]` & `[DNS.sets.*]`)
+# Verified strictly against `Profile/Sources/Rule Set Subscription/Parameters.md`.
+# Supported keys per set: `url` | `path` | `entries` (mutually exclusive),
+# `format` (required for `url`/`path`), `update-interval` (default 86400 s),
+# and optional L1 `category` (one of the 9 canonical Meta Category slugs).
+#
+# Note on signed sources: Cryptographic signature verification (Ed25519 minisign
+# + RFC 7469 SPKI SHA-256 pins) is configured in local `runtime.sqlite3` via
+# `sudo rgst module repo add` (`SIGNED_PINNED_REPO`) and at the official catalog
+# layer (`https://rules.shirabe.de/catalog.toml`), NOT as inline TOML keys here.
+
+[Rule]
+rules = [
+  { rule-set = "official-telemetry", policy = "REJECT" },
+  { rule-set = "official-dev-github", policy = "Proxy" },
+  { rule-set = "third-party-trackers", policy = "REJECT" },
+  { rule-set = "third-party-mrs-ads", policy = "REJECT" },
+  { rule-set = "third-party-srs-routing", policy = "Proxy" },
+  { rule-set = "local-dev-list", policy = "Proxy" },
+  { rule-set = "inline-exceptions", policy = "DIRECT" },
+  { final = true, policy = "DIRECT" },
+]
+
+# 1. Official HTTPS ruleset (native TOML format, L3 Meta Category auto-resolved from URL path)
+[Rule.sets.official-telemetry]
+url = "https://rules.shirabe.de/functional/telemetry/general.toml"
+format = "toml"
+update-interval = 86400
+
+# 2. Official HTTPS ruleset with shorter refresh interval (developer service -> `routing`)
+[Rule.sets.official-dev-github]
+url = "https://rules.shirabe.de/services/dev/github.toml"
+format = "toml"
+update-interval = 43200
+
+# 3. Third-party HTTPS Surge `.list` ruleset with explicit L1 Meta Category override
+[Rule.sets.third-party-trackers]
+url = "https://rules.example.org/lists/privacy-trackers.list"
+format = "surge"
+update-interval = 86400
+category = "trackers"
+
+# 4. Third-party Mihomo binary `.mrs` ruleset (explicit `category` recommended; binary has no L2 header)
+[Rule.sets.third-party-mrs-ads]
+url = "https://rules.example.org/mihomo/ads.mrs"
+format = "clash-mrs"
+update-interval = 86400
+category = "ads"
+
+# 5. Third-party sing-box binary `.srs` ruleset (zlib-compressed v1-v3; explicit `category` recommended)
+[Rule.sets.third-party-srs-routing]
+url = "https://rules.example.org/sing-box/dev-services.srs"
+format = "sing-box-srs"
+update-interval = 86400
+category = "routing"
+
+# 6. Local `.list` file reference (must NOT be used inside native modules; uses L2 `#!category=` header)
+[Rule.sets.local-dev-list]
+path = "rules/developer-tools.list"
+format = "surge"
+
+# 7. Inline TOML entries (`format` defaults to "toml" when omitted)
+[Rule.sets.inline-exceptions]
+category = "compat"
+entries = [
+  { domain = "connectivity.example.org" },
+  { domain-suffix = "internal.example.net" },
+  { ip-cidr = "198.51.100.0/24", no-resolve = true },
+]
+
+# 8. Separate DNS rule-set namespace (`[DNS.sets.<name>]` shares the same schema)
+[DNS.sets.dns-privacy-block]
+url = "https://rules.example.org/lists/dns-trackers.txt"
+format = "hosts"
+update-interval = 86400
+category = "trackers"
+
+# === Example Notes (EN / ZH / DE) ===
+# [EN] Complete `[Rule.sets.<name>]` and `[DNS.sets.<name>]` subscription
+#      provider configuration using strictly verified schema keys (`url`, `path`,
+#      `entries`, `format`, `update-interval`, `category`). Demonstrates official
+#      HTTPS `rules.shirabe.de` sources, third-party HTTPS sources across `surge`,
+#      `clash-mrs`, `sing-box-srs`, and `hosts` formats, local file references,
+#      and inline entries. Cryptographic trust anchors (Ed25519 minisign + TLS
+#      SPKI pins) are stored locally via `rgst module repo add`, never in
+#      `kirika.toml`.
+# [ZH] 严格对照 `Parameters.md` 编写的 `[Rule.sets.<name>]` 与 `[DNS.sets.<name>]`
+#      订阅源配置示例（仅使用规范字段：`url`、`path`、`entries`、`format`、
+#      `update-interval`、`category`）。覆盖官方 HTTPS 规则源、第三方 HTTPS 规则源
+#      （`surge`、`clash-mrs`、`sing-box-srs`、`hosts`）、本地文件与内联条目。
+#      密码学签名信任锚（Ed25519 minisign + TLS SPKI 钉扎）仅通过
+#      `rgst module repo add` 保存在本机 `runtime.sqlite3`，不写入 `kirika.toml`。
+# [DE] Schema-genaues Beispiel für `[Rule.sets.<name>]` und `[DNS.sets.<name>]`
+#      ausschließlich mit den dokumentierten Feldern (`url`, `path`, `entries`,
+#      `format`, `update-interval`, `category`). Zeigt offizielle HTTPS-Quellen
+#      (`rules.shirabe.de`), Drittanbieter-Quellen (`surge`, `clash-mrs`,
+#      `sing-box-srs`, `hosts`), lokale Dateien und Inline-Einträge. Signatur-
+#      Vertrauensanker (Ed25519-minisign + TLS-SPKI-Pins) liegen ausschließlich
+#      lokal über `rgst module repo add` in `runtime.sqlite3`, niemals in `kirika.toml`.

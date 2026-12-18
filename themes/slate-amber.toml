@@ -1,0 +1,72 @@
+# Shirabe Colors-Only Theme Scheme (format = 1)
+# All dark and light text pairs satisfy WCAG 2.1 AA (>= 4.5:1),
+# and accent / data-viz pairs satisfy UI graphics contrast (>= 3.0:1).
+
+[scheme]
+name = "Slate & Amber"
+format = 1
+author = "Shirabe Documentation Examples"
+greyscale_charts = false
+
+[dark]
+background = "#151920"
+rail = "#11151B"
+card = "#1F252F"
+elevated = "#262E3A"
+card_hover = "#2B3442"
+control_active = "#475366"
+border = "#303A4A"
+divider = "#2A3341"
+text = "#EDF1F7"
+text_secondary = "#B2BDCC"
+text_tertiary = "#9AA6B8"
+accent = "#E6A845"
+accent_foreground = "#151920"
+accent_soft = "#3D3322"
+download = "#6FA8E8"
+upload = "#E6A845"
+direct = "#9AA6B8"
+proxy = "#E6A845"
+status_ok = "#74C68D"
+status_warn = "#E6A845"
+pill = "#333D4D"
+track = "#0F1318"
+# status_danger is permanently locked by Shirabe (#E5735C in dark mode)
+
+[light]
+background = "#F4F6F9"
+rail = "#E8ECF2"
+card = "#FFFFFF"
+elevated = "#F2F4F8"
+card_hover = "#EBF0F6"
+control_active = "#FFFFFF"
+border = "#D8DFE8"
+divider = "#E4E9F0"
+text = "#18202B"
+text_secondary = "#4B5666"
+text_tertiary = "#626E80"
+accent = "#9A6315"
+accent_foreground = "#FFFFFF"
+accent_soft = "#F6EBDC"
+download = "#2865A8"
+upload = "#9A6315"
+direct = "#626E80"
+proxy = "#9A6315"
+status_ok = "#2A7F44"
+status_warn = "#9A6315"
+pill = "#E6EBF2"
+track = "#DCE2EB"
+# status_danger is permanently locked by Shirabe (#C93B2B in light mode)
+# === Example Notes (EN / ZH / DE) ===
+# EN: Colors-only Shirabe theme scheme (format = 1) with both [dark] and [light] variants.
+#     All text pairs meet WCAG 2.1 AA (>= 4.5:1) and accent/chart pairs meet >= 3.0:1.
+#     `status_danger` is permanently locked by Shirabe (#E5735C dark / #C93B2B light).
+#     Import via Settings > Appearance > Import.
+# ZH: Shirabe 纯颜色主题方案（format = 1），同时包含 [dark] 与 [light] 双变体。
+#     全部文本配对通过 WCAG 2.1 AA（>= 4.5:1），强调色与图表配对 >= 3.0:1。
+#     `status_danger` 由 Shirabe 永久锁定（深色 #E5735C / 浅色 #C93B2B）。
+#     在「设置 > 外观 > 导入」中选择本文件并应用。
+# DE: Reines Farbschema für Shirabe (format = 1) mit [dark]- und [light]-Variante.
+#     Alle Textpaare erfüllen WCAG 2.1 AA (>= 4,5:1), Akzent-/Diagrammpaare >= 3,0:1.
+#     `status_danger` ist in Shirabe fest gesperrt (dunkel #E5735C / hell #C93B2B).
+#     Import über Einstellungen > Darstellung > Importieren.

@@ -1,0 +1,9 @@
+{
+  "name": "Cargo Installed Binaries",
+  "argv0": "cargo",
+  "ecosystem": "cargo",
+  "match": ".crates.toml",
+  "format": "toml",
+  "jq": "[.[0].data.v1 | to_entries[] | {name:(.key | split(\" \")[0]),version:(.key | split(\" \")[1]),path:(\".cargo/bin/\" + .value[0])}]",
+  "mode": "batch"
+}

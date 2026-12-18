@@ -1,0 +1,41 @@
+# Kirika Declarative HTTP Rewrite Rules Example (`http_rewrite` syntax)
+# Suitable for direct import into Shirabe `Scripts › Rewrite Rules` (`.toml` / `.txt`)
+# or `<config>/mitm/rewrites.conf`.
+# Note: Kirika Core parses one declarative rule per line (no `[[Rewrite]]` table header).
+
+# 1. Strip marketing / campaign tracking query parameters on eligible GET requests
+strip-tracking *://*/*?* id=demo-strip-tracking
+
+# 2. Reject dedicated tracking / telemetry endpoints
+reject https://telemetry.example.org/v1/batch* 403 id=demo-reject-telemetry
+reject https://pixel.example.org/track.gif* gif id=demo-reject-pixel
+
+# 3. Redirect legacy HTTP URL to HTTPS
+redirect http://legacy.example.org/* https://www.example.org/$1 301 id=demo-https-redirect
+
+# 4. Transparent reroute (same scheme required)
+reroute https://cdn-old.example.org/assets/* https://cdn.example.org/assets/$1 id=demo-cdn-reroute
+
+# 5. Inline JSON mock response (note: `data-file=` is disallowed on control-plane rewrites)
+mock https://api.example.org/v1/health* status=200 content-type=application/json data='{"status":"ok"}' id=demo-health-mock
+
+# 6. Header modifications (RFC 9110 header names; pseudo-headers / content-length / transfer-encoding forbidden)
+header-request https://api.example.org/* delete X-Tracking-Id id=demo-del-tracking-hdr
+header-response https://api.example.org/* set X-Frame-Options DENY id=demo-set-frame-hdr
+
+# 7. Static-halting jq JSON body rewrite (default max-size=1m, 500 ms CPU budget)
+body-jq-response https://api.example.org/v1/feed* 'del(.tracking) | .items |= map(select(.sponsored != true))' max-size=512k id=demo-clean-feed
+
+# === Example Notes (EN / ZH / DE) ===
+# [EN] Standalone declarative `http_rewrite` rule list (one rule per line; NOT
+#      standard TOML — do NOT add `[[Rewrite]]` table headers). Covers
+#      `strip-tracking`, `reject`, `redirect`, `reroute`, `mock`, `header-*`,
+#      and `body-jq-response`. Import via `Scripts › Rewrite Rules`.
+# [ZH] 独立声明式 `http_rewrite` 改写规则集（逐行解析，并非标准 TOML，切勿在
+#      顶部添加 `[[Rewrite]]` 表头）。覆盖 `strip-tracking`、`reject`、`redirect`、
+#      `reroute`、`mock`、`header-*` 与 `body-jq-response`。请在
+#      `Scripts › Rewrite Rules` 中导入。
+# [DE] Eigenständige deklarative `http_rewrite`-Regelliste (eine Regel pro Zeile;
+#      KEIN Standard-TOML — fügen Sie keinen `[[Rewrite]]`-Tabellenkopf hinzu).
+#      Deckt `strip-tracking`, `reject`, `redirect`, `reroute`, `mock`,
+#      `header-*` und `body-jq-response` ab. Import über `Scripts › Rewrite Rules`.

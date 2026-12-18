@@ -1,0 +1,77 @@
+schema_version = 1
+
+[template]
+id = "corp-tcp-forward"
+version = "1.0.0"
+display_name = "Corporate TCP Forwarder"
+description = "Single-target TCP port forwarder managed via an external tunnel CLI."
+homepage = "https://developers.cloudflare.com/cloudflare-one/"
+
+[i18n.zh-CN]
+display_name = "企业单目标 TCP 转发"
+description = "通过外部隧道 CLI 将单一受控内部目标映射至本机回环端口。"
+
+[binary]
+executable = "cloudflared"
+installation_guide = "https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/"
+
+[capabilities]
+listen_proto = "tcp_forward"
+ip_stack = "dual"
+udp_mode = "unsupported"
+endpoint_mode = "managed"
+accepts_custom_dns = false
+allow_chaining = true
+no_mitm = true
+reroute_system = false
+
+[runtime]
+start = [
+    "access", "tcp",
+    "--hostname", "{{hostname}}",
+    "--url", "127.0.0.1:{{allocated_port}}",
+    "--loglevel", "{{log_level}}",
+]
+probe = ["--version"]
+readiness = "tcp_port"
+stop_strategy = "process_group"
+
+[runtime.keep_alive]
+backoff_initial_ms = 500
+backoff_max_ms = 30000
+circuit_breaker_threshold = 5
+circuit_breaker_window_secs = 60
+
+[[params]]
+name = "hostname"
+type = "hostname"
+label = "Access Hostname"
+description = "Protected internal hostname exposed via Cloudflare Access."
+placeholder = "db.internal.example.com"
+
+[[params]]
+name = "target_port"
+type = "port"
+label = "Target Port"
+description = "Single allowed destination port matched by tcp_forward."
+default = 5432
+
+[[params]]
+name = "log_level"
+type = "enum"
+label = "Log Level"
+options = ["error", "warn", "info"]
+default = "warn"
+# === Example Notes (EN / ZH / DE) ===
+# EN: Declarative CLI node template v1 (schema_version = 1) wrapping `cloudflared access tcp`
+#     as a managed single-target `tcp_forward` tunnel. Validate offline with:
+#     `rgst --json cli-template validate ./corp-tcp-forward.toml`
+#     Requires `hostname` and `target_port` params; local configs only.
+# ZH: 声明式外部 CLI 节点模板 v1（schema_version = 1），通过 `cloudflared access tcp`
+#     提供托管端点的单目标 `tcp_forward` 转发。离线校验：
+#     `rgst --json cli-template validate ./corp-tcp-forward.toml`
+#     需提供 `hostname` 与 `target_port` 参数；仅限本地配置声明。
+# DE: Deklarative CLI-Node-Vorlage v1 (schema_version = 1), die `cloudflared access tcp`
+#     als verwaltete Einzelziel-`tcp_forward`-Weiterleitung kapselt. Offline prüfen mit:
+#     `rgst --json cli-template validate ./corp-tcp-forward.toml`
+#     Erfordert `hostname` und `target_port`; nur in lokalen Konfigurationen zulässig.

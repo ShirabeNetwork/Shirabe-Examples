@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "deployment_mode": "root_zygisk",
+  "log_level": "info",
+  "targets": [
+    {
+      "package_name": "com.example.ownedapp",
+      "allowed_domains": [
+        "api.staging.example.test",
+        "*.lab.example.test"
+      ],
+      "trusted_cas": [
+        {
+          "label": "LabTestRootCA",
+          "sha256_der_hex": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        }
+      ],
+      "allowed_spki_sha256": [
+        "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      ],
+      "allow_pin_relaxation": true,
+      "enable_native_tls_hooks": true,
+      "enable_art_hooks": true,
+      "enable_tier2_adapters": true
+    }
+  ]
+}

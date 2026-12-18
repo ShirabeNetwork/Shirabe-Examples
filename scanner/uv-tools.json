@@ -1,0 +1,9 @@
+{
+  "name": "uv Tools",
+  "argv0": "uv",
+  "ecosystem": "pypi",
+  "match": "METADATA",
+  "format": "metadata",
+  "jq": "[.[] | {name:.data.name,version:.data.version,path:.path}]",
+  "mode": "per_file"
+}

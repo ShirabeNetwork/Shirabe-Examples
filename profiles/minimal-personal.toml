@@ -1,0 +1,89 @@
+# Minimal personal kirika.toml example
+# Strictly validated against Kirika Core native decoders (general_toml, outbound_toml,
+# policy_toml, rule_toml, dns_toml).
+#
+# Usage:
+#   - Replace placeholder server/password values with your own node credentials.
+#   - Keep machine-local settings ([Tun], [SystemDns], [KillSwitch], [Sync], [Firewall])
+#     in sibling `device.toml` (never inside `kirika.toml`).
+
+[General]
+connect-timeout = 10
+quic = "off"
+ipv6 = "take"
+history-interval = 15
+
+[DNS]
+default-group = "global"
+system-hosts = false
+
+[DNS.upstream.cf]
+transport = "https"
+server = "1.1.1.1"
+port = 443
+path = "/dns-query"
+server-name = "cloudflare-dns.com"
+
+[DNS.group.global]
+members = ["cf"]
+
+[DNS.bootstrap]
+system = true
+fallback = ["cf"]
+
+[DNS.builtin]
+ddr = true
+onion = true
+ts-net = true
+
+[Proxy.hk-01]
+type = "shadowsocks"
+server = "hk.example.com"
+port = 8388
+method = "2022-blake3-aes-256-gcm"
+password = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
+
+[Proxy.tor]
+type = "tor"
+isolation = "site"
+
+[Proxy.tailscale]
+type = "tailscale"
+
+[Policy.HK]
+proxy = "hk-01"
+server-dns = "kirika:bootstrap"
+
+[Policy.Proxy]
+select = ["HK", "DIRECT"]
+default = "HK"
+dns = "global"
+
+[Rule]
+rules = [
+    # Keep Tor's own connections direct (or route via a proxy policy; never `tor`)
+    { in-name = "kirika:tor", policy = "DIRECT" },
+    { domain-suffix = "onion", policy = "tor" },
+    { domain-suffix = "ts.net", policy = "tailscale" },
+    { rule-set = "kirika:tailnet", policy = "tailscale" },
+    { rule-set = "kirika:tailnet-routes", policy = "tailscale", no-resolve = true },
+    { ip-cidr = "100.64.0.0/10", policy = "tailscale", no-resolve = true },
+    # Local LAN & private addresses go direct without triggering DNS resolution
+    { ip-cidr = "192.168.0.0/16", policy = "DIRECT", no-resolve = true },
+    { ip-cidr = "10.0.0.0/8", policy = "DIRECT", no-resolve = true },
+    { ip-cidr = "172.16.0.0/12", policy = "DIRECT", no-resolve = true },
+    # Mandatory explicit FINAL fallback rule (omitting it holds publication)
+    { final = true, policy = "Proxy" },
+]
+# === Example Notes (EN / ZH / DE) ===
+# EN: Minimal personal `kirika.toml` profile with DoH DNS, Shadowsocks 2022, Tor/Tailscale
+#     sidecars, a manual select policy, LAN direct rules, and mandatory `final = true`.
+#     Replace placeholder credentials before importing; keep machine-local sections
+#     ([Tun], [SystemDns], [KillSwitch], [Sync], [Firewall]) in sibling `device.toml`.
+# ZH: 最小可用个人 `kirika.toml` 配置，含 DoH DNS、Shadowsocks 2022、Tor/Tailscale、
+#     手动选择策略、内网直连与必填 `final = true` 兜底规则。导入前请替换占位凭据，
+#     本机专属区段（[Tun]、[SystemDns]、[KillSwitch]、[Sync]、[Firewall]）须放在 `device.toml`。
+# DE: Minimales persönliches `kirika.toml`-Profil mit DoH-DNS, Shadowsocks 2022,
+#     Tor/Tailscale, manueller Select-Richtlinie, LAN-Direktregeln und Pflichtregel
+#     `final = true`. Platzhalter vor dem Import ersetzen; gerätespezifische Abschnitte
+#     ([Tun], [SystemDns], [KillSwitch], [Sync], [Firewall]) gehören in `device.toml`.

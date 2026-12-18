@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "deployment_mode": "non_root_embedded",
+  "log_level": "info",
+  "targets": [
+    {
+      "package_name": "com.example.labclient",
+      "allowed_domains": [
+        "gateway.staging.example.test",
+        "*.qa.example.test"
+      ],
+      "trusted_cas": [
+        {
+          "label": "LocalQaMitmRootCA",
+          "sha256_der_hex": "3c4f30764a9102e4b9d1c2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e191fe"
+        }
+      ],
+      "allowed_spki_sha256": [],
+      "allow_pin_relaxation": true,
+      "enable_native_tls_hooks": true,
+      "enable_art_hooks": true,
+      "enable_tier2_adapters": false
+    }
+  ]
+}

@@ -1,0 +1,218 @@
+# Developer split-route kirika.toml example
+# Demonstrates multi-protocol outbounds (VLESS-REALITY, Hysteria2, WireGuard, Tor, Tailscale),
+# dynamic Select policy sources, split DNS with private zone, logical compound rules,
+# local & remote rule sets, and custom [Redaction] rules.
+#
+# Strictly validated against Kirika Core native decoders.
+# Replace all placeholder hostnames, UUIDs, keys, and URLs before deploying.
+
+[General]
+connect-timeout = 12
+compat-tls = false
+quic = "proxied"
+quic-refusal = "unreachable"
+ipv6 = "take"
+hot-reload-retroactive = false
+history-interval = 15
+
+[General.sniff]
+tcp = true
+quic = true
+timeout-ms = 300
+always = false
+override-destination = false
+skip-ports = [21, 22, 25, 110, 143, 587, 3306, 5432, 5900]
+
+[General.reject-upgrade]
+enabled = true
+threshold = 10
+window = 30
+max-destinations = 4096
+
+[DeviceGroups]
+names = ["workstations", "mobile", "iot"]
+
+[DNS]
+default-group = "global"
+hosts-ttl = 60
+system-hosts = true
+hosts = [
+    { name = "nas.lan", address = "192.168.1.10" },
+]
+rules = [
+    { domain-suffix = "corp.internal", policy = "corp" },
+    { rule-set = "dns-ads", policy = "REJECT" },
+]
+
+[DNS.sets.dns-ads]
+url = "https://example.com/rules/ads.hosts"
+format = "hosts"
+update-interval = 86400
+
+[DNS.upstream.cf]
+transport = "https"
+server = "1.1.1.1"
+port = 443
+path = "/dns-query"
+server-name = "cloudflare-dns.com"
+
+[DNS.upstream.corp-dns]
+transport = "udp"
+server = "10.10.0.53"
+port = 53
+private-scope = true
+
+[DNS.group.global]
+members = ["cf"]
+
+[DNS.group.corp]
+members = ["corp-dns"]
+
+[DNS.bootstrap]
+system = true
+fallback = ["cf"]
+
+[DNS.actions]
+corp = "ROUTE(corp)"
+
+[DNS.private]
+zones = [
+    { domain-suffix = "corp.internal" },
+]
+private-ptr = true
+
+[DNS.builtin]
+use-application-dns = true
+ddr = true
+icloud-private-relay = false
+onion = true
+ts-net = true
+magicdns = "table"
+
+[Proxy.jp-vless]
+type = "vless"
+server = "jp.example.com"
+port = 443
+uuid = "00000000-0000-4000-8000-000000000001"
+flow = "xtls-rprx-vision"
+
+[Proxy.jp-vless.reality]
+public-key = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE"
+short-id = "a1b2c3d4"
+server-name = "www.example.com"
+
+[Proxy.de-hy2]
+type = "hysteria2"
+server = "de.example.com"
+port = 443
+password = "REPLACE_WITH_HY2_PASSWORD"
+hop-ports = "20000-30000"
+hop-interval = 30
+
+[Proxy.de-hy2.tls]
+server-name = "de.example.com"
+
+[Proxy.lab-wg]
+type = "wireguard"
+private-key = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
+address = ["10.66.0.2/32"]
+mtu = 1420
+
+[[Proxy.lab-wg.peer]]
+public-key = "AgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgI="
+endpoint = "wg.example.com:51820"
+allowed-ips = ["10.66.0.0/16"]
+keepalive = 25
+
+[Proxy.tor]
+type = "tor"
+isolation = "site"
+
+[Proxy.tailscale]
+type = "tailscale"
+
+[Policy.JP]
+proxy = "jp-vless"
+server-dns = "kirika:bootstrap"
+
+[Policy.DE]
+proxy = "de-hy2"
+server-dns = "kirika:bootstrap"
+
+[Policy.Lab]
+proxy = "lab-wg"
+
+[Policy.Proxy]
+select = ["JP", "DE", "DIRECT"]
+default = "JP"
+dns = "global"
+sources = [
+    { all-proxies = true, exclude = ["tor", "tailscale", "lab-wg"] },
+]
+
+[Policy.Ads]
+reject = "REJECT-DROP"
+
+[Compose]
+rules = ["local"]
+
+[Rule]
+rules = [
+    # Built-in Sidecar & Tailnet routes
+    { in-name = "kirika:tor", policy = "DIRECT" },
+    { domain-suffix = "onion", policy = "tor" },
+    { domain-suffix = "ts.net", policy = "tailscale" },
+    { rule-set = "kirika:tailnet", policy = "tailscale" },
+    { rule-set = "kirika:tailnet-routes", policy = "tailscale", no-resolve = true },
+    { ip-cidr = "100.64.0.0/10", policy = "tailscale", no-resolve = true },
+
+    # Built-in service & connectivity check sets
+    { rule-set = "kirika:shirabe-services", policy = "Proxy" },
+    { rule-set = "kirika:connectivity-checks", policy = "DIRECT" },
+
+    # Logical compound rule: block non-443 traffic from IoT group to external hosts
+    { and = [ { device-group = "iot" }, { not = { dest-port = 443 } }, { not = { ip-cidr = "192.168.0.0/16" } } ], policy = "REJECT" },
+
+    # Developer lab WireGuard subnet
+    { ip-cidr = "10.66.0.0/16", policy = "Lab", no-resolve = true },
+
+    # Process & domain routing
+    { process-name = "git", policy = "Proxy" },
+    { domain-suffix = "github.com", policy = "Proxy" },
+    { rule-set = "corp-direct", policy = "DIRECT" },
+
+    # Local networks & regional direct fallback
+    { ip-cidr = "192.168.0.0/16", policy = "DIRECT", no-resolve = true },
+    { ip-cidr = "10.0.0.0/8", policy = "DIRECT", no-resolve = true },
+    { geoip = "DE", policy = "DIRECT" },
+
+    # Mandatory explicit FINAL rule
+    { final = true, policy = "Proxy" },
+]
+
+[Rule.sets.corp-direct]
+entries = [
+    { domain-suffix = "corp.internal" },
+    { ip-cidr = "10.10.0.0/16" },
+]
+
+[Redaction]
+# Built-in presets (`credentials`, `url-fragment`) stay active by default
+[[Redaction.rule]]
+id = "custom-internal-token"
+enabled = true
+location = "header"
+name = "x-internal-token"
+action = "mask"
+# === Example Notes (EN / ZH / DE) ===
+# EN: Developer multi-protocol `kirika.toml` covering sniffing, reject-upgrade, DeviceGroups,
+#     split DNS, VLESS-REALITY / Hysteria2 / WireGuard / Tor / Tailscale outbounds, dynamic
+#     `sources` policy groups, compound `and`/`not` rules, rule sets, and `[Redaction]`.
+#     Replace all placeholder endpoints, UUIDs, keys, and passwords before use.
+# ZH: 开发者多协议分流 `kirika.toml` 示例，涵盖流量嗅探、reject-upgrade、设备分组、
+#     Split-DNS、VLESS-REALITY / Hysteria2 / WireGuard / Tor / Tailscale 出站、动态 `sources`
+#     策略组、`and`/`not` 复合规则、规则集与 `[Redaction]` 脱敏规则。使用前请替换全部占位值。
+# DE: Entwickler-Profil `kirika.toml` für Multi-Protokoll-Split-Routing: Sniffing,
+#     reject-upgrade, DeviceGroups, Split-DNS, VLESS-REALITY / Hysteria2 / WireGuard /
+#     Tor / Tailscale, dynamische `sources`-Gruppen, `and`/`not`-Regeln, Regelsätze und
+#     `[Redaction]`. Vor der Nutzung alle Platzhalter ersetzen.

@@ -1,0 +1,47 @@
+{
+  "pass_minimal": {
+    "verdict": "pass"
+  },
+  "traffic_alert_third_party": {
+    "verdict": "alert",
+    "alert": {
+      "category": "exfiltration",
+      "severity": "warning",
+      "evidence": [
+        { "ref": "destination.host" },
+        { "ref": "process.name" },
+        { "ref": "lineage[1].name" }
+      ],
+      "detail": "Repeated connections to an unfamiliar host from a shell process.",
+      "correlation": "beacon:curl-7f3a"
+    }
+  },
+  "guard_package_scan_alert": {
+    "verdict": "alert",
+    "alert": {
+      "category": "suspicious_script",
+      "severity": "warning",
+      "evidence": [
+        { "ref": "package.name" },
+        { "ref": "package.version" },
+        { "ref": "scripts[0].path" },
+        { "ref": "scripts[0]", "line": 12 }
+      ],
+      "detail": "High-entropy obfuscated payload detected in npm install script.",
+      "correlation": "npm:demo-pkg:1.0.0"
+    }
+  },
+  "official_notarized_block_only": {
+    "verdict": "block",
+    "alert": {
+      "category": "malware",
+      "severity": "critical",
+      "evidence": [
+        { "ref": "package.name" },
+        { "ref": "artifact.sha256" }
+      ],
+      "detail": "Matched verified malicious package signature.",
+      "correlation": "official:mal-001"
+    }
+  }
+}

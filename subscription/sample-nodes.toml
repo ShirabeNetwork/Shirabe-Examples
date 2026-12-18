@@ -1,0 +1,79 @@
+# Kirika Native `[Proxy.*]` Outbound Nodes Example (Sanitized Placeholders)
+# Verified against `crates/config/native/outbound_toml/src/{lib.rs, decode.rs}`.
+# Replace all placeholder servers and credentials before importing.
+
+[Proxy.hk-vless-reality]
+type = "vless"
+server = "hk-edge.example.com"
+port = 443
+uuid = "00000000-0000-4000-8000-000000000001"
+flow = "xtls-rprx-vision"
+udp = true
+
+[Proxy.hk-vless-reality.reality]
+public-key = "REPLACE_WITH_BASE64URL_X25519_PUBLIC_KEY"
+short-id = "0123abcd"
+server-name = "www.example.com"
+
+[Proxy.jp-ss2022]
+type = "shadowsocks"
+server = "jp-edge.example.com"
+port = 8388
+method = "2022-blake3-aes-128-gcm"
+password = "REPLACE_WITH_BASE64_16BYTE_KEY"
+udp = true
+
+[Proxy.sg-hysteria2]
+type = "hysteria2"
+server = "sg-edge.example.com"
+port = 443
+password = "REPLACE_WITH_HYSTERIA2_PASSWORD"
+hop-ports = "20000-30000"
+hop-interval = 30
+udp = true
+
+[Proxy.sg-hysteria2.tls]
+server-name = "sg-edge.example.com"
+alpn = ["h3"]
+client-hello = "chrome"
+
+[Proxy.eu-wireguard]
+type = "wireguard"
+private-key = "REPLACE_WITH_BASE64_WG_PRIVATE_KEY"
+address = ["10.66.0.2/32", "fd00:66::2/128"]
+mtu = 1280
+
+[[Proxy.eu-wireguard.peer]]
+public-key = "REPLACE_WITH_BASE64_WG_PEER_PUBLIC_KEY"
+endpoint = "wg-eu.example.com:51820"
+allowed-ips = ["0.0.0.0/0", "::/0"]
+keepalive = 25
+
+[Proxy.relay-trojan]
+type = "trojan"
+server = "relay.example.com"
+port = 443
+password = "REPLACE_WITH_TROJAN_PASSWORD"
+detour = "hk-vless-reality"
+udp = true
+
+[Proxy.relay-trojan.tls]
+server-name = "relay.example.com"
+client-hello = "safari"
+
+# === Example Notes (EN / ZH / DE) ===
+# [EN] Sanitized native `[Proxy.*]` outbound node examples covering VLESS REALITY
+#      Vision, Shadowsocks-2022, Hysteria2 (port hopping + browser TLS profile),
+#      userspace WireGuard (`[[Proxy.<name>.peer]]`), and chained Trojan via
+#      `detour`. Replace all placeholders and run `chmod 600` before importing
+#      with `sudo rgst node add --file sample-nodes.toml --dry-run`.
+# [ZH] 脱敏后的原生 `[Proxy.*]` 出站节点示例，涵盖 VLESS REALITY Vision、
+#      Shadowsocks-2022、Hysteria2（端口跳跃与浏览器 TLS 指纹）、纯用户态 WireGuard
+#      （`[[Proxy.<name>.peer]]`）以及经 `detour` 链式转发的 Trojan。导入前请替换
+#      占位符并设置 `chmod 600`，建议先用 `sudo rgst node add --file sample-nodes.toml --dry-run`
+#      干跑校验。
+# [DE] Bereinigte native `[Proxy.*]`-Outbound-Knotenbeispiele für VLESS REALITY
+#      Vision, Shadowsocks-2022, Hysteria2 (Port-Hopping + Browser-TLS-Profil),
+#      Userspace-WireGuard (`[[Proxy.<name>.peer]]`) und verkettetes Trojan via
+#      `detour`. Ersetzen Sie alle Platzhalter, setzen Sie `chmod 600` und prüfen
+#      Sie den Import vorab mit `sudo rgst node add --file sample-nodes.toml --dry-run`.

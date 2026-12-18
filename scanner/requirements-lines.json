@@ -1,0 +1,9 @@
+{
+  "name": "Python Requirements Lines",
+  "argv0": "pip",
+  "ecosystem": "pypi",
+  "match": "requirements*.txt",
+  "format": "lines",
+  "jq": "[.[] | .data[] | select(length > 0) | split(\"==\") | select(length == 2) | {name:.[0],version:.[1],path:\"requirements.txt\"}]",
+  "mode": "per_file"
+}
